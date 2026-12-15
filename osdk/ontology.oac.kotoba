@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-ner
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.nigermarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-ner")
+  (:iri-base "https://itonami.cloud/ns/niger-market-entry-compliance#")
+
+  (class :niger-market-entry-compliance/ProcurementRegulation
+    (:extends [:kotoba/Resource])
+    (:implements [:niger-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :niger-market-entry-compliance/regulationId)
+    (:required [:niger-market-entry-compliance/regulationId :niger-market-entry-compliance/officialTitle :niger-market-entry-compliance/issuingAuthority :niger-market-entry-compliance/effectiveDate :niger-market-entry-compliance/amendmentCount :niger-market-entry-compliance/isCurrentlyInForce :niger-market-entry-compliance/contractId])
+    (:invariant "pecuniaryAmountFcfa must be in [1000000, 100000000] AND exclusionYears must be in [1, 5]")
+    (:meaning "Invariant gate enforcing the two-dimension statutory bounds on ARCOP sanctions per Décret n°2016-642/PRN/PM Article 7."))
+
+  (class :niger-market-entry-compliance/MarketEntryEntity
+    (:extends [:kotoba/Resource])
+    (:implements [:niger-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :niger-market-entry-compliance/entityId)
+    (:required [:niger-market-entry-compliance/entityId :niger-market-entry-compliance/legalName :niger-market-entry-compliance/rccmNumber :niger-market-entry-compliance/nifNumber :niger-market-entry-compliance/registrationDate :niger-market-entry-compliance/isCompliant])
+    (:invariant "rccmNumber is non-nil and matches the RCCM format pattern")
+    (:meaning "Ensures every MarketEntryEntity carries a valid OHADA RCCM registration number before participating in procurement."))
+
+  (class :niger-market-entry-compliance/ProcurementContract
+    (:extends [:kotoba/Resource])
+    (:implements [:niger-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :niger-market-entry-compliance/contractId)
+    (:required [:niger-market-entry-compliance/contractId :niger-market-entry-compliance/contractTitle :niger-market-entry-compliance/awardedAmountFcfa :niger-market-entry-compliance/awardDate :niger-market-entry-compliance/isArchived :niger-market-entry-compliance/entityId])
+    (:invariant "isCurrentlyInForce must be true when linking a ProcurementRegulation to a new ProcurementContract")
+    (:meaning "Guards that only currently-in-force regulations may govern new procurement contracts."))
+
+  (class :niger-market-entry-compliance/SanctionRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:niger-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :niger-market-entry-compliance/sanctionId)
+    (:required [:niger-market-entry-compliance/sanctionId :niger-market-entry-compliance/pecuniaryAmountFcfa :niger-market-entry-compliance/exclusionYears :niger-market-entry-compliance/imposedDate :niger-market-entry-compliance/isAppealable :niger-market-entry-compliance/entityId :niger-market-entry-compliance/regulationId])
+    (:invariant "isApproved transitions from false to true only after submissionDate is set and review is complete")
+    (:meaning "Models the ANPIPS investment approval lifecycle as a state transition invariant."))
+
+  (class :niger-market-entry-compliance/InvestmentGuichet
+    (:extends [:kotoba/Resource])
+    (:implements [:niger-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :niger-market-entry-compliance/guichetId)
+    (:required [:niger-market-entry-compliance/guichetId :niger-market-entry-compliance/projectName :niger-market-entry-compliance/investmentAmountFcfa :niger-market-entry-compliance/submissionDate :niger-market-entry-compliance/isApproved :niger-market-entry-compliance/entityId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An investment registration or support record filed through ANPIPS (Agence Nigérienne pour la Promotion des Investissements Privés)."))
+
+  (relation :niger-market-entry-compliance/entityHoldsContract
+    (:from :niger-market-entry-compliance/MarketEntryEntity)
+    (:to :niger-market-entry-compliance/ProcurementContract)
+    (:foreign-key :niger-market-entry-compliance/entityId))
+
+  (relation :niger-market-entry-compliance/entitySubjectToSanction
+    (:from :niger-market-entry-compliance/MarketEntryEntity)
+    (:to :niger-market-entry-compliance/SanctionRecord)
+    (:foreign-key :niger-market-entry-compliance/entityId))
+
+  (relation :niger-market-entry-compliance/contractGovernedByRegulation
+    (:from :niger-market-entry-compliance/ProcurementContract)
+    (:to :niger-market-entry-compliance/ProcurementRegulation)
+    (:foreign-key :niger-market-entry-compliance/contractId))
+
+  (relation :niger-market-entry-compliance/entityFiledGuichet
+    (:from :niger-market-entry-compliance/MarketEntryEntity)
+    (:to :niger-market-entry-compliance/InvestmentGuichet)
+    (:foreign-key :niger-market-entry-compliance/entityId))
+
+  (relation :niger-market-entry-compliance/regulationEnforcesSanction
+    (:from :niger-market-entry-compliance/ProcurementRegulation)
+    (:to :niger-market-entry-compliance/SanctionRecord)
+    (:foreign-key :niger-market-entry-compliance/regulationId))
+
+  (action :niger-market-entry-compliance/register-market-entry-entity
+    (:target :niger-market-entry-compliance/MarketEntryEntity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new market-entry entity record with RCCM and NIF identifiers for participation in Niger public procurement."))
+
+  (action :niger-market-entry-compliance/impose-arcop-sanction
+    (:target :niger-market-entry-compliance/SanctionRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a new ARCOP sanction with pecuniary amount and exclusion period against a sanctioned entity."))
+
+  (action :niger-market-entry-compliance/award-procurement-contract
+    (:target :niger-market-entry-compliance/ProcurementContract)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new procurement contract record linking an awarded entity to the governing regulatory framework."))
+
+  (action :niger-market-entry-compliance/submit-investment-guichet
+    (:target :niger-market-entry-compliance/InvestmentGuichet)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "File a new investment application through the ANPIPS guichet unique for a market-entry entity."))
+
+  (action :niger-market-entry-compliance/update-entity-compliance-status
+    (:target :niger-market-entry-compliance/MarketEntryEntity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Toggle the compliance flag on a market-entry entity based on current sanction and regulatory standing."))
+
+)
