@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ProcurementContract } from './ProcurementContract.js';
-import type { SanctionRecord } from './SanctionRecord.js';
+import type { Iso3166NerConceptNode } from './Iso3166NerConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,40 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ProcurementRegulation {
+export namespace Iso3166NerCrosswalkEdge {
   export type PropertyKeys =
-    | 'amendmentCount'
-    | 'contractId'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
-    | 'effectiveDate'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCurrentlyInForce'
-    | 'issuingAuthority'
-    | 'officialTitle'
-    | 'regulationId'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly enforcedSanctions: SanctionRecord.ObjectSet;
-    readonly governedContracts: $SingleLinkAccessor<ProcurementContract>;
+    readonly sourceConcept: $SingleLinkAccessor<Iso3166NerConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AmendmentCount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly amendmentCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ContractId'
+     *   display name: 'ConceptNodeId'
      */
-    readonly contractId: $PropType['string'] | undefined;
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -59,9 +58,9 @@ export namespace ProcurementRegulation {
     /**
      *   property status: active
      *
-     *   display name: 'EffectiveDate'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly effectiveDate: $PropType['timestamp'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -83,27 +82,33 @@ export namespace ProcurementRegulation {
     /**
      *   property status: active
      *
-     *   display name: 'IsCurrentlyInForce'
+     *   display name: 'MappingRelation'
      */
-    readonly isCurrentlyInForce: $PropType['boolean'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IssuingAuthority'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly issuingAuthority: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OfficialTitle'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly officialTitle: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegulationId'
+     *   display name: 'TargetConceptCode'
      */
-    readonly regulationId: $PropType['string'];
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -119,35 +124,35 @@ export namespace ProcurementRegulation {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ProcurementRegulation, ProcurementRegulation.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166NerCrosswalkEdge, Iso3166NerCrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ProcurementRegulation.Props = keyof ProcurementRegulation.Props,
-  > = $Osdk.Instance<ProcurementRegulation, OPTIONS, K>;
+    K extends keyof Iso3166NerCrosswalkEdge.Props = keyof Iso3166NerCrosswalkEdge.Props,
+  > = $Osdk.Instance<Iso3166NerCrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ProcurementRegulation.Props = keyof ProcurementRegulation.Props,
+    K extends keyof Iso3166NerCrosswalkEdge.Props = keyof Iso3166NerCrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ProcurementRegulation extends $ObjectTypeDefinition {
+export interface Iso3166NerCrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ProcurementRegulation';
-  primaryKeyApiName: 'regulationId';
+  apiName: 'Iso3166NerCrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ProcurementRegulation.ObjectSet;
-    props: ProcurementRegulation.Props;
-    linksType: ProcurementRegulation.Links;
-    strictProps: ProcurementRegulation.StrictProps;
-    requiredProps: 'regulationId';
-    apiName: 'ProcurementRegulation';
-    description: 'A statutory instrument governing public procurement in Niger, including the Code des marchés publics, UEMOA directives, and ARCOP regulatory acts.';
-    displayName: 'Procurement Regulation';
+    objectSet: Iso3166NerCrosswalkEdge.ObjectSet;
+    props: Iso3166NerCrosswalkEdge.Props;
+    linksType: Iso3166NerCrosswalkEdge.Links;
+    strictProps: Iso3166NerCrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Iso3166NerCrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISO3166-NER concepts to external registries.';
+    displayName: 'ISO3166-NER Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,31 +160,30 @@ export interface ProcurementRegulation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      enforcedSanctions: $ObjectMetadata.Link<SanctionRecord, true>;
-      governedContracts: $ObjectMetadata.Link<ProcurementContract, false>;
+      sourceConcept: $ObjectMetadata.Link<Iso3166NerConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'regulationId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AmendmentCount'
+       *   display name: 'CanonicalTargetId'
        */
-      amendmentCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ContractId'
+       *   display name: 'ConceptNodeId'
        */
-      contractId: $PropertyDef<'string', 'nullable', 'single'>;
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -189,9 +193,9 @@ export interface ProcurementRegulation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EffectiveDate'
+       *   display name: 'CrosswalkEdgeId'
        */
-      effectiveDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,27 +217,33 @@ export interface ProcurementRegulation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCurrentlyInForce'
+       *   display name: 'MappingRelation'
        */
-      isCurrentlyInForce: $PropertyDef<'boolean', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IssuingAuthority'
+       *   display name: 'OntologyVerificationState'
        */
-      issuingAuthority: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OfficialTitle'
+       *   display name: 'RepositoryAnchorId'
        */
-      officialTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegulationId'
+       *   display name: 'TargetConceptCode'
        */
-      regulationId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -247,21 +257,21 @@ export interface ProcurementRegulation extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.ProcurementRegulation';
+    rid: 'ri.Iso3166NerCrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'regulationId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ProcurementRegulation = {
+export const Iso3166NerCrosswalkEdge = {
   type: 'object',
-  apiName: 'ProcurementRegulation',
+  apiName: 'Iso3166NerCrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'regulationId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ProcurementRegulation',
+    rid: 'ri.Iso3166NerCrosswalkEdge',
   },
-} satisfies ProcurementRegulation & { internalDoNotUseMetadata: { rid: string } } as ProcurementRegulation;
+} satisfies Iso3166NerCrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Iso3166NerCrosswalkEdge;
